@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jukebox — antonocik</title>
+<meta name="description" content="Pilih satu piringan. Jarum turun, piringan berputar, dan kota kecil bangkit dari groove-nya.">
+<meta name="theme-color" content="#0a0b11">
+<meta property="og:title" content="Jukebox — antonocik">
+<meta property="og:description" content="Pilih satu piringan. Jarum turun, piringan berputar, dan kota kecil bangkit dari groove-nya.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+<script type="module" src="app.js"></script>
+</head>
+<body data-scene="home">
+<main id="stage">
+  <h1 class="unseen">Jukebox antonocik</h1>
+  <canvas id="scene" role="img" aria-label="Sebuah meja dengan turntable, rak piringan, dan kota kecil di atas piringan hitam."></canvas>
+  <div id="tip" hidden></div>
+  <p id="hint"><span class="dot" aria-hidden="true"></span>pilih satu piringan<span class="more"> · geser kursor untuk melihat ruangan</span></p>
+</main>
+
+<aside id="panel" aria-label="Jukebox antonocik">
+  <header>
+    <div class="lights" aria-hidden="true"><b></b><b></b><b></b></div>
+    <span class="file">antonocik.js</span>
+    <span class="state" id="state"><i aria-hidden="true"></i><span id="status" role="status">siap</span> <span id="fps">— fps</span></span>
+    <a id="from" href="./" title="Kembali ke ruangan kosong">antonocik</a>
+  </header>
+
+  <section class="pick" aria-labelledby="pick">
+    <h2 id="pick">// pilih piringan</h2>
+    <ol id="songs"></ol>
+  </section>
+
+  <div id="desk">
+    <div id="code" aria-hidden="true"><div id="lines"></div></div>
+  </div>
+
+  <div id="sleeve"><canvas id="cover" role="img" aria-label="Sampul piringan"></canvas></div>
+
+  <footer>
+    <p id="note" role="alert" hidden></p>
+    <div class="keys">
+      <button id="prev" type="button" aria-label="Piringan sebelumnya" title="Sebelumnya (←)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2.4v14H6zM19 5v14L9.4 12z"/></svg></button>
+      <button id="toggle" type="button" aria-label="Putar" title="Putar / jeda (spasi)">
+        <svg class="play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg>
+        <svg class="pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 5h4v14h-4zM13.5 5h4v14h-4z"/></svg>
+      </button>
+      <button id="next" type="button" aria-label="Piringan berikutnya" title="Berikutnya (→)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.6 5H18v14h-2.4zM5 5l9.6 7L5 19z"/></svg></button>
+      <span id="now">0:00</span>
+      <input id="seek" type="range" min="0" max="1000" value="0" aria-label="Posisi lagu" disabled>
+      <span id="total">-:--</span>
+      <label class="vol">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5zM15 8.5a5 5 0 0 1 0 7l1.2 1.2a6.7 6.7 0 0 0 0-9.4z"/></svg>
+        <input id="volume" type="range" min="0" max="100" value="80" aria-label="Volume">
+      </label>
+      <button id="share" type="button" aria-label="Bagikan piringan ini" title="Bagikan piringan ini" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.5 15.3a2.7 2.7 0 0 0-1.9.8l-6.7-3.7a3 3 0 0 0 0-.9l6.6-3.7a2.75 2.75 0 1 0-.9-1.7L8 9.8a2.75 2.75 0 1 0 0 4.3l6.7 3.8a2.75 2.75 0 1 0 2.8-2.6z"/></svg></button>
+      <button id="wide" type="button" aria-label="Layar penuh" aria-pressed="false" title="Layar penuh (F)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5v2H6v3zM15 4h5v5h-2V6h-3zM18 15h2v5h-5v-2h3zM6 15v3h3v2H4v-5z"/></svg></button>
+    </div>
+  </footer>
+</aside>
+
+<noscript><p id="plain">Jukebox ini digambar dengan JavaScript, dan JavaScript dimatikan di peramban ini.</p></noscript>
+</body>
+</html>
