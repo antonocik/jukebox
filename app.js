@@ -12,6 +12,7 @@ const els = {
   lines: $('#lines'),
   code: $('#code'),
   cover: $('#cover'),
+  ext: $('#ext'),
   status: $('#status'),
   state: $('#state'),
   fps: $('#fps'),
@@ -37,9 +38,15 @@ let playStart = 0;
 let activeLine = -1;
 let seeking = false;
 let noteTimer = 0;
+let external = false;
+let sceneBeforeExt = null;
 let coverTimer = 0;
 
 const current = () => (index >= 0 ? TRACKS[index] : null);
+
+const SC_PROFILE = 'https://soundcloud.com/antono-ckr';
+const SC_WIDGET =
+  'https://w.soundcloud.com/player/?visual=true&url=https%3A%2F%2Fapi.soundcloud.com%2Fusers%2F1754899410&show_artwork=true&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false&color=%23ff9d4d';
 
 const INTRO = [
   '// jukebox.js',
@@ -100,6 +107,8 @@ function hl(text) {
   return out + esc(text.slice(last));
 }
 
+const extNo = () => String(TRACKS.length + 1).padStart(2, '0');
+
 function buildList() {
   const frag = document.createDocumentFragment();
   TRACKS.forEach((track, i) => {
@@ -115,7 +124,55 @@ function buildList() {
     li.appendChild(b);
     frag.appendChild(li);
   });
+
+  const ext = document.createElement('li');
+  ext.className = 'ext';
+  const link = document.createElement('button');
+  link.type = 'button';
+  link.title = 'Streaming dari SoundCloud';
+  link.innerHTML = `<span class="n">${extNo()}</span><span class="s">soundcloud</span><span class="a">antono ckr</span><span class="d">\u2197</span>`;
+  link.addEventListener('click', toggleExt);
+  ext.appendChild(link);
+  frag.appendChild(ext);
+
   els.songs.appendChild(frag);
+}
+
+function toggleExt() {
+  if (external) {
+    closeExt();
+    room?.select(index);
+    updateChrome();
+    return;
+  }
+  if (window.matchMedia('(max-width: 840px), (max-height: 520px)').matches) {
+    window.open(SC_PROFILE, '_blank', 'noopener');
+    return;
+  }
+  engine.pause();
+  playing = false;
+  external = true;
+  sceneBeforeExt = document.body.dataset.scene || 'home';
+  if (!els.ext.src) els.ext.src = SC_WIDGET;
+  els.ext.hidden = false;
+  document.body.dataset.scene = 'soundcloud';
+  document.title = 'SoundCloud \u2014 antono ckr';
+  note(`Streaming dari SoundCloud. Klik baris ${extNo()} sekali lagi untuk menutupnya.`);
+  room?.setPlaying(false);
+  updateChrome();
+}
+
+function closeExt() {
+  if (!external) return;
+  external = false;
+  try {
+    els.ext.contentWindow?.postMessage(JSON.stringify({ method: 'pause' }), '*');
+  } catch {}
+  els.ext.hidden = true;
+  document.body.dataset.scene = sceneBeforeExt || 'home';
+  sceneBeforeExt = null;
+  const t = current();
+  document.title = t ? `${t.title} \u2014 antonocik jukebox` : 'Jukebox \u2014 antonocik';
 }
 
 function renderLines(lines, active) {
@@ -171,20 +228,21 @@ function updateChrome() {
   const t = current();
   els.toggle.dataset.playing = String(playing);
   els.state.dataset.on = String(playing);
-  els.status.textContent = playing ? 'memutar' : t ? 'jeda' : 'siap';
+  els.status.textContent = external ? 'streaming' : playing ? 'memutar' : t ? 'jeda' : 'siap';
   els.toggle.setAttribute('aria-label', playing ? 'Jeda' : 'Putar');
   els.toggle.disabled = false;
-  els.seek.disabled = !t;
-  els.share.disabled = !t;
+  els.seek.disabled = !t || external;
+  els.share.disabled = !t || external;
   els.total.textContent = t ? formatTime(trackDuration(t)) : '-:--';
   document
     .querySelectorAll('#songs li')
-    .forEach((li, i) => li.classList.toggle('now', i === index));
+    .forEach((li, i) => li.classList.toggle('now', external ? i === TRACKS.length : i === index));
 }
 
 function pick(i, { play = true } = {}) {
   const track = TRACKS[i];
   if (!track) return;
+  closeExt();
   const same = i === index;
   index = i;
   document.body.dataset.scene = track.id;
@@ -299,6 +357,7 @@ function toggleWide() {
 }
 
 function goHome() {
+  closeExt();
   engine.pause();
   playing = false;
   index = -1;
