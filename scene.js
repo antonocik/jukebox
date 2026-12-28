@@ -1020,19 +1020,6 @@ export class Room {
     spire.rotation.y = Math.PI / 4;
     city.add(spire);
 
-    const crossV = new THREE.Mesh(
-      new THREE.BoxGeometry(0.008, 0.06, 0.008),
-      new THREE.MeshBasicMaterial({ color: 0xffd9a0 })
-    );
-    crossV.position.set(0.03, towerH + 0.15, -0.04);
-    city.add(crossV);
-    const crossH = new THREE.Mesh(
-      new THREE.BoxGeometry(0.032, 0.008, 0.008),
-      new THREE.MeshBasicMaterial({ color: 0xffd9a0 })
-    );
-    crossH.position.set(0.03, towerH + 0.155, -0.04);
-    city.add(crossH);
-
     city.scale.y = 0.001;
     city.visible = false;
   }
