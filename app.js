@@ -44,9 +44,10 @@ let coverTimer = 0;
 
 const current = () => (index >= 0 ? TRACKS[index] : null);
 
-const SC_PROFILE = 'https://soundcloud.com/antono-ckr';
+const SC_TRACK = 'Lirik Dikit Pose';
+const SC_TRACK_URL = 'https://soundcloud.com/antono-ckr/lirik-dikit-pose';
 const SC_WIDGET =
-  'https://w.soundcloud.com/player/?visual=true&url=https%3A%2F%2Fapi.soundcloud.com%2Fusers%2F1754899410&show_artwork=true&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false&color=%23ff9d4d';
+  'https://w.soundcloud.com/player/?visual=true&url=https%3A%2F%2Fapi.soundcloud.com%2Ftracks%2F2403513699&show_artwork=true&hide_related=true&show_comments=false&show_user=false&show_reposts=false&show_teaser=false&auto_play=true&color=%23ff9d4d';
 
 const INTRO = [
   '// jukebox.js',
@@ -129,8 +130,8 @@ function buildList() {
   ext.className = 'ext';
   const link = document.createElement('button');
   link.type = 'button';
-  link.title = 'Streaming dari SoundCloud';
-  link.innerHTML = `<span class="n">${extNo()}</span><span class="s">soundcloud</span><span class="a">antono ckr</span><span class="d">\u2197</span>`;
+  link.title = `Streaming "${SC_TRACK}" dari SoundCloud`;
+  link.innerHTML = `<span class="n">${extNo()}</span><span class="s">${SC_TRACK}</span><span class="a">antono ckr</span><span class="d">\u2197</span>`;
   link.addEventListener('click', toggleExt);
   ext.appendChild(link);
   frag.appendChild(ext);
@@ -146,7 +147,7 @@ function toggleExt() {
     return;
   }
   if (window.matchMedia('(max-width: 840px), (max-height: 520px)').matches) {
-    window.open(SC_PROFILE, '_blank', 'noopener');
+    window.open(SC_TRACK_URL, '_blank', 'noopener');
     return;
   }
   engine.pause();
@@ -154,20 +155,25 @@ function toggleExt() {
   external = true;
   sceneBeforeExt = document.body.dataset.scene || 'home';
   if (!els.ext.src) els.ext.src = SC_WIDGET;
+  else postExt('play');
   els.ext.hidden = false;
   document.body.dataset.scene = 'soundcloud';
-  document.title = 'SoundCloud \u2014 antono ckr';
-  note(`Streaming dari SoundCloud. Klik baris ${extNo()} sekali lagi untuk menutupnya.`);
+  document.title = `${SC_TRACK} \u2014 antono ckr`;
+  note(`Memutar "${SC_TRACK}" dari SoundCloud. Klik baris ${extNo()} sekali lagi untuk menutupnya.`);
   room?.setPlaying(false);
   updateChrome();
+}
+
+function postExt(method) {
+  try {
+    els.ext.contentWindow?.postMessage(JSON.stringify({ method }), '*');
+  } catch {}
 }
 
 function closeExt() {
   if (!external) return;
   external = false;
-  try {
-    els.ext.contentWindow?.postMessage(JSON.stringify({ method: 'pause' }), '*');
-  } catch {}
+  postExt('pause');
   els.ext.hidden = true;
   document.body.dataset.scene = sceneBeforeExt || 'home';
   sceneBeforeExt = null;

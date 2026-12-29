@@ -952,23 +952,29 @@ export class Room {
 
     const plaque = sheet(512, 96);
     const pg = plaque.getContext('2d');
+    pg.fillStyle = 'rgba(22, 13, 9, 0.5)';
+    pg.fillRect(0, 0, 512, 96);
+    pg.strokeStyle = 'rgba(169, 138, 100, 0.22)';
+    pg.lineWidth = 2;
+    pg.strokeRect(1, 1, 510, 94);
     pg.fillStyle = '#f0d8b4';
     pg.font = `700 30px ${MONO}`;
-    pg.fillText('ANTONOCIK', 12, 42);
+    pg.fillText('ANTONOCIK', 16, 42);
     pg.fillStyle = '#a98a64';
     pg.font = `400 16px ${MONO}`;
-    pg.fillText('SIX RECORDS · PICK ONE', 12, 72);
+    const sub = 'SIX RECORDS \u00b7 PICK ONE';
+    pg.fillText(sub, 16, 72);
     pg.strokeStyle = '#a98a6477';
     pg.lineWidth = 2;
     pg.beginPath();
-    pg.moveTo(12, 84);
-    pg.lineTo(500, 84);
+    pg.moveTo(16, 84);
+    pg.lineTo(16 + Math.ceil(pg.measureText(sub).width), 84);
     pg.stroke();
     const plate = new THREE.Mesh(
       new THREE.PlaneGeometry(0.9, 0.17),
       new THREE.MeshBasicMaterial({ map: tex(plaque), transparent: true, toneMapped: false })
     );
-    plate.position.set(-1.52, 0.8, -1.8);
+    plate.position.set(-1.773, 0.8, -1.795);
     group.add(plate);
   }
 
